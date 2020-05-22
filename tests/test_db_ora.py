@@ -1,5 +1,6 @@
 """
-Because gitlab CI does not provide a Oracle database server we will mock the cx_Oracle package.
+The unit tests here are patching and mocking parts of the cx_Oracle package,
+because gitlab CI does not provide a Oracle database server service.
 """
 import datetime
 import os
@@ -36,11 +37,11 @@ dsn_db = OraDb(dsn_system_base)
 host_system_base = SystemBase('Oracle', cae, dict(User=USER, Password=PASSWORD, Host='db_host', Port='db_port'))
 host_db = OraDb(host_system_base)
 
-host_system_base = SystemBase('Oracle', cae, dict(User=USER, Password=PASSWORD, DSN='db_host:db_port/@SID'))
-sid_db = OraDb(host_system_base)
+sid_system_base = SystemBase('Oracle', cae, dict(User=USER, Password=PASSWORD, DSN='db_host:db_port/@SID'))
+sid_db = OraDb(sid_system_base)
 
-host_system_base = SystemBase('Oracle', cae, dict(User=USER, Password=PASSWORD, DSN='db_host:db_port/Service'))
-service_db = OraDb(host_system_base)
+service_system_base = SystemBase('Oracle', cae, dict(User=USER, Password=PASSWORD, DSN='db_host:db_port/Service'))
+service_db = OraDb(service_system_base)
 
 
 class TestOraDbDsn:
@@ -187,10 +188,10 @@ class TestRefParamHelpers:
         ref_var = host_db.prepare_ref_param(datetime.datetime.now())
         assert ref_var
 
-    def test_set_value(self):
-        ref_var = host_db.prepare_ref_param('6')
-        host_db.set_value(ref_var, '9')
-
     def test_get_value(self):
         ref_var = host_db.prepare_ref_param('6')
-        host_db.get_value(ref_var)
+        assert host_db.get_value(ref_var)
+
+    def test_set_value(self):
+        ref_var = host_db.prepare_ref_param('6')
+        assert host_db.set_value(ref_var, '9') is None  # no return value
