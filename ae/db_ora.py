@@ -87,7 +87,7 @@ import cx_Oracle                                    # type: ignore
 from ae.db_core import DbBase, SystemBase           # type: ignore  # SystemBase is an indirect import from ae.sys_core
 
 
-__version__ = '0.0.2'
+__version__ = '0.0.3'
 
 
 class OraDb(DbBase):
