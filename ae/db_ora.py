@@ -1,54 +1,43 @@
 """
-database system core layer for to access Oracle databases
-=========================================================
+database system core layer to access Oracle databases
+=====================================================
 
-The class :class:`OraDb` of this namespace portion is a thin layer
-that is extending the :class:`~ae.db_core.DbBase` of the module
-:mod:`ae.db_core` for to connect to an Oracle database.
+the class :class:`OraDb` of this namespace portion is a thin layer that is extending the :class:`~ae.db_core.DbBase` of
+the module :mod:`ae.db_core` to connect to an Oracle database.
 
 .. hint::
-  This namespace portion is using the
-  `cx_Oracle package <https://cx-oracle.readthedocs.io/en/7.2/module.html>`_
-  as the database driver. The cx_Oracle package has to have
-  at least version 5 or higher.
+    this namespace portion is using the `cx_Oracle package <https://cx-oracle.readthedocs.io/en/7.2/module.html>`_
+    as the database driver. the cx_Oracle package has to have at least version 5 or higher.
 
 
 basic usage of the oracle database layer
 ----------------------------------------
 
-For to create an instance of the class :class:`OraDb` you
-first have to create a :class:`~ae.sys_core.SystemBase` instance.
-This can be done either programmatically by providing an
-application instance (of the class :class:`~ae.console.ConsoleApp`
-or an inherited sub-class of it) plus any database parameters, like
-required credentials and any database configuration features/options::
+to create an instance of the class :class:`OraDb` you first have to create a :class:`~ae.sys_core.SystemBase` instance.
+this can be done either programmatically by providing an application instance (of the class
+:class:`~ae.console.ConsoleApp` or an inherited sub-class of it) plus any database parameters, like required credentials
+and any database configuration features/options::
 
     app = ConsoleApp()
     system = SystemBase('system-id', app, dict(User='user name', Password='password`, ...), ...)
 
-Alternatively provide all system-specific info
-within the :ref:`ae config files<config-files>`
-and let :class:`~ae.sys_core.UsedSystems` load it::
+alternatively provide all system-specific info within the :ref:`ae config files<config-files>` and let
+:class:`~ae.sys_core.UsedSystems` load it::
 
     system = used_systems['system-id']
 
-Finally pass the database parameters in `system`
-for to create an instance of :class:`OraDb`::
+finally pass the database parameters in `system` to create an instance of :class:`OraDb`::
 
     ora_db = OraDb(system)
 
-Then call the :meth:`~OraDb.connect` method of this
-instance for to connect to the Oracle database server::
+then call the :meth:`~OraDb.connect` method of this instance to connect to the Oracle database server::
 
     error_message = ora_db.connect()
     if error_message:
         print(error_message)
 
-If the connection could not be established then
-:meth:`~OraDb.connect` is returning an error
-message string. If the return value is an empty
-string then you can use all the methods provided by
-:class:`~ae.db_core.DbBase`, like e.g.
+if the connection could not be established then :meth:`~OraDb.connect` is returning an error message string. if the
+return value is an empty string then you can use all the methods provided by :class:`~ae.db_core.DbBase`, like e.g.
 :meth:`~ae.db_core.DbBase.update`::
 
     error_message = ora_db.update('my_table`, {'my_col': 'new value'})
@@ -56,25 +45,19 @@ string then you can use all the methods provided by
         print(error_message)
         error_message = ora_db.rollback()
 
-An explicit call of :meth:`~ae.db_core.DbBase.rollback`
-is only needed if you use transactions.
-In this case you should also use :meth:`~ae.db_core.DbBase.commit`
-at the end of each transaction for to store any data updates::
+an explicit call of :meth:`~ae.db_core.DbBase.rollback` is only needed if you use transactions. in this case you should
+also use :meth:`~ae.db_core.DbBase.commit` at the end of each transaction to store any data updates::
 
     error_message = ora_db.commit()
 
-Alternatively you can use the `commit` argument
-that is provided by the :class:`~ae.db_core.DbBase`
-DML methods: by passing a `True` value to this
-argument, the method will automatically execute a
-:meth:`~ae.db_core.DbBase.commit` call for you
-if no error occurred in the DML method::
+alternatively you can use the `commit` argument that is provided by the :class:`~ae.db_core.DbBase` DML methods: by
+passing a `True` value to this argument, the method will automatically execute a :meth:`~ae.db_core.DbBase.commit` call
+for you if no error occurred in the DML method::
 
     error_message = ora_db.update('table`, {'column': 369}, commit=True)
 
-Finally after all database actions are done you
-can close the connection to the databases server
-with the :meth:`~ae.db_core.DbBase.close` method::
+finally after all database actions are done you can close the connection to the databases server with the
+:meth:`~ae.db_core.DbBase.close` method::
 
     error_message = ora_db.close()
 
@@ -88,7 +71,7 @@ import cx_Oracle                                    # type: ignore
 from ae.db_core import DbBase, SystemBase           # type: ignore  # SystemBase is an indirect import from ae.sys_core
 
 
-__version__ = '0.2.4'
+__version__ = '0.2.5'
 
 
 class OraDb(DbBase):
@@ -100,21 +83,21 @@ class OraDb(DbBase):
 
         :class:`~ae.sys_core.SystemBase` (defined in the module :mod:`ae.sys_core`) is providing
         the credentials and features, which get retrieved from :ref:`config-files`, then converted
-        by :meth:`~ae.db_core.DbBase.connect_params` into :ref:`connection parameters` for to connect
+        by :meth:`~ae.db_core.DbBase.connect_params` into :ref:`connection parameters` to connect
         to the Postgres database.
 
-        If you experiencing the following unicode encoding error::
+        if you experiencing the following unicode encoding error::
 
             'charmap' codec can't decode byte 0x90 in position 2: character maps to <undefined>
 
-        Don't try to create a type handler like recommended in some places - I still got same error after adding
-        the following method for to replace the self.conn.outputtypehandler of the database driver::
+        don't try to create a type handler like recommended in some places - still got same error after adding
+        the following method to replace the self.conn.outputtypehandler of the database driver::
 
                 def output_type_handler(cursor, name, default_type, size, precision, scale):
                     if default_type in (cx_Oracle.STRING, cx_Oracle.FIXED_CHAR):
                         return cursor.var(cx_Oracle.NCHAR, size, cursor.arraysize)
 
-        Luckily, finally found workaround by setting the following OS environment variable to the
+        luckily, finally found workaround by setting the following OS environment variable to the
         character set of the used Oracle server (here UTF8)::
 
             os.environ["NLS_LANG"] = ".AL32UTF8"
@@ -149,7 +132,7 @@ class OraDb(DbBase):
             # connect old style (using conn str): cx_Oracle.connect(self.usr + '/"' + self.pwd + '"@' + self.dsn)
             if cx_Oracle.__version__ >= '6':
                 # sys context is using appcontext kwarg starting with cx_Oracle Version 6, which is
-                # .. list of 3-tuples. So since V6 need to replace clientinfo kwarg with appcontext=app_ctx
+                # .. list of 3-tuples. so since V6 need to replace clientinfo kwarg with appcontext=app_ctx
                 name_space = "CLIENTCONTEXT"  # fetch in Oracle with SELECT SYS_CONTEXT(NAMESPACE, "APP") FROM DUAL
                 app_ctx = [(name_space, "APP", app_name),
                            (name_space, "LANG", "Python"),
@@ -175,7 +158,7 @@ class OraDb(DbBase):
         :param value:   the input value passed into the reference parameter of the called stored procedure.
         :return:        a handle to the reference variable.
 
-        The following code snippet shows how to use this method together with :meth:`~.get_value` for
+        the following code snippet shows how to use this method together with :meth:`~.get_value` for
         to retrieve the returned value of a reference parameter::
 
             ora_db = OraDb(...)
@@ -208,7 +191,7 @@ class OraDb(DbBase):
 
     @staticmethod
     def set_value(var: Any, value: Union[datetime.datetime, int, float, str]):
-        """ set the input value of a reference variable for to pass into a stored procedure.
+        """ set the input value of a reference variable to pass into a stored procedure.
 
         :param var:     handle to the reference variable to set.
         :param value:   value to set as input value of the reference variable.
