@@ -1,12 +1,12 @@
-<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae V0.2.85 -->
-<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev_tpl_namespace_root V0.3.6 -->
-# db_ora 0.3.6
+<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae V0.3.90 -->
+<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.tpl_namespace_root V0.3.12 -->
+# db_ora 0.3.7
 
 [![GitLab develop](https://img.shields.io/gitlab/pipeline/ae-group/ae_db_ora/develop?logo=python)](
     https://gitlab.com/ae-group/ae_db_ora)
 [![LatestPyPIrelease](
-    https://img.shields.io/gitlab/pipeline/ae-group/ae_db_ora/release0.2.6?logo=python)](
-    https://gitlab.com/ae-group/ae_db_ora/-/tree/release0.2.6)
+    https://img.shields.io/gitlab/pipeline/ae-group/ae_db_ora/release0.3.6?logo=python)](
+    https://gitlab.com/ae-group/ae_db_ora/-/tree/release0.3.6)
 [![PyPIVersions](https://img.shields.io/pypi/v/ae_db_ora)](
     https://pypi.org/project/ae-db-ora/#history)
 
@@ -71,5 +71,5 @@ https://gitlab.com/ae-group/ae_db_ora/-/blob/develop/CONTRIBUTING.rst)
 
 information on the features and usage of this portion are available at
 [ReadTheDocs](
-https://ae.readthedocs.io/en/latest/_autosummary/ae.db_ora.html#module-ae.db_ora
+https://ae.readthedocs.io/en/latest/_autosummary/ae.db_ora.html
 "ae_db_ora documentation").
