@@ -6,8 +6,7 @@ the class :class:`OraDb` of this namespace portion is a thin layer that is exten
 the module :mod:`ae.db_core` to connect to an Oracle database.
 
 .. hint::
-    this namespace portion is using the `cx_Oracle package <https://cx-oracle.readthedocs.io/en/7.2/module.html>`_
-    as the database driver. the cx_Oracle package has to have at least version 5 or higher.
+    this namespace portion is using the `python-oracledb package <https://oracle.github.io/python-oracledb>`_.
 
 
 basic usage of the oracle database layer
@@ -15,18 +14,19 @@ basic usage of the oracle database layer
 
 to create an instance of the class :class:`OraDb` you first have to create a :class:`~ae.sys_core.SystemBase` instance.
 this can be done either programmatically by providing an application instance (of the class
-:class:`~ae.console.ConsoleApp` or an inherited sub-class of it) plus any database parameters, like required credentials
+:class:`~ae.console.ConsoleApp` or an inherited subclass of it) plus any database parameters, like required credentials
 and any database configuration features/options::
 
     app = ConsoleApp()
-    system = SystemBase('system-id', app, dict(User='user name', Password='password`, ...), ...)
+    cred = {'user': 'username', 'password': 'password'}
+    system = SystemBase('system-id', app, cred)
 
 alternatively provide all system-specific info within the :ref:`ae config files<config-files>` and let
 :class:`~ae.sys_core.UsedSystems` load it::
 
     system = used_systems['system-id']
 
-finally pass the database parameters in `system` to create an instance of :class:`OraDb`::
+finally pass the database parameters in `system` to create an instance of :class:`~ae.db_ora.OraDb`::
 
     ora_db = OraDb(system)
 
@@ -36,9 +36,10 @@ then call the :meth:`~OraDb.connect` method of this instance to connect to the O
     if error_message:
         print(error_message)
 
-if the connection could not be established then :meth:`~OraDb.connect` is returning an error message string. if the
-return value is an empty string then you can use all the methods provided by :class:`~ae.db_core.DbBase`, like e.g.
-:meth:`~ae.db_core.DbBase.update`::
+the :meth:`~OraDb.connect` method is returning an error message string if the connection could not be established.
+
+after a successful connection all the methods provided by :class:`~ae.db_core.DbBase`, like e.g.
+:meth:`~ae.db_core.DbBase.update`, are available via the `ora_db` instance::
 
     error_message = ora_db.update('my_table`, {'my_col': 'new value'})
     if error_message:
@@ -63,15 +64,14 @@ finally after all database actions are done you can close the connection to the 
 
 """
 import datetime
-import os
 from typing import Any, Union
 
-import cx_Oracle                                    # type: ignore
+import oracledb
 
 from ae.db_core import DbBase, SystemBase           # type: ignore  # SystemBase is an indirect import from ae.sys_core
 
 
-__version__ = '0.3.7'
+__version__ = '0.3.8'
 
 
 class OraDb(DbBase):
@@ -84,27 +84,11 @@ class OraDb(DbBase):
         :class:`~ae.sys_core.SystemBase` (defined in the module :mod:`ae.sys_core`) is providing
         the credentials and features, which get retrieved from :ref:`config-files`, then converted
         by :meth:`~ae.db_core.DbBase.connect_params` into :ref:`connection parameters` to connect
-        to the Postgres database.
-
-        if you experiencing the following unicode encoding error::
-
-            'charmap' codec can't decode byte 0x90 in position 2: character maps to <undefined>
-
-        don't try to create a type handler like recommended in some places - still got same error after adding
-        the following method to replace the self.conn.outputtypehandler of the database driver::
-
-                def output_type_handler(cursor, name, default_type, size, precision, scale):
-                    if default_type in (cx_Oracle.STRING, cx_Oracle.FIXED_CHAR):
-                        return cursor.var(cx_Oracle.NCHAR, size, cursor.arraysize)
-
-        luckily, finally found workaround by setting the following OS environment variable to the
-        character set of the used Oracle server (here UTF8)::
-
-            os.environ["NLS_LANG"] = ".AL32UTF8"
-
+        to the Oracle database.
         """
         super().__init__(system)
-        os.environ["NLS_LANG"] = '.AL32UTF8'
+        self.conn: oracledb.Connection | None = None
+        self.last_err_msg = ""
 
     def connect(self) -> str:
         """ connect this instance to the database driver. """
@@ -113,39 +97,36 @@ class OraDb(DbBase):
         conn_args = self.connect_params()
         user = conn_args.get('user')
         password = conn_args.get('password')
-        dsn: str = conn_args.get('dsn')
-        if dsn:
-            if dsn.count(':') == 1 and dsn.count('/@') == 1:   # old style format == host:port/@SID
-                host, rest = dsn.split(':', maxsplit=1)
-                port, service_id = rest.split('/@', maxsplit=1)
-                dsn = cx_Oracle.makedsn(host=host, port=port, sid=service_id)
-            elif dsn and dsn.count(':') == 1 and dsn.count('/') == 1:  # old style format == host:port/service_name
-                host, rest = dsn.split(':', maxsplit=1)
-                port, service_name = rest.split('/', maxsplit=1)
-                dsn = cx_Oracle.makedsn(host=host, port=port, service_name=service_name)
-        else:
-            make_dsn_args = {k: v for k, v in conn_args.items() if k not in ('user', 'password')}
-            dsn = cx_Oracle.makedsn(**make_dsn_args)
-        app_name = self.console_app.app_name
+        dsn: str = conn_args.get('dsn', "")
+        if dsn == "":
+            make_dsn_args = {_k: _v for _k, _v in conn_args.items() if _k.lower() not in ('user', 'password')}
+            params = oracledb.ConnectParams(**make_dsn_args)
+            dsn = params.get_connect_string()
+        elif dsn.count(':') == 1:
+            host, rest = dsn.split(':', maxsplit=1)
+            if dsn.count('/@') == 1:                    # old style format with service id == host:port/@SID
+                port, service = rest.split('/@', maxsplit=1)
+            elif dsn.count('/') == 1:                   # old style format with service name == host:port/service_name
+                port, service = rest.split('/', maxsplit=1)
+            else:
+                self.last_err_msg = f"{dsn=} has unknown or incomplete service id/name format"
+                return self.last_err_msg
+            # noinspection PyTypeChecker
+            params = oracledb.ConnectParams(host=host, port=port, service_name=service)  # oracledb converts port str
+            dsn = params.get_connect_string()
+
+        name_space = "CLIENTCONTEXT"  # fetch in Oracle with SELECT SYS_CONTEXT(NAMESPACE, "APP") FROM DUAL
+        app_ctx = [(name_space, "APP", self.console_app.app_name),
+                   (name_space, "LANG", "Python"),
+                   (name_space, "MOD", "ae.db_ora")]
 
         try:
-            # connect old style (using conn str): cx_Oracle.connect(self.usr + '/"' + self.pwd + '"@' + self.dsn)
-            if cx_Oracle.__version__ >= '6':
-                # sys context is using appcontext kwarg starting with cx_Oracle Version 6, which is
-                # .. list of 3-tuples. so since V6 need to replace clientinfo kwarg with appcontext=app_ctx
-                name_space = "CLIENTCONTEXT"  # fetch in Oracle with SELECT SYS_CONTEXT(NAMESPACE, "APP") FROM DUAL
-                app_ctx = [(name_space, "APP", app_name),
-                           (name_space, "LANG", "Python"),
-                           (name_space, "MOD", "ae.db_ora")]
-                self.conn = cx_Oracle.connect(user=user, password=password, dsn=dsn, appcontext=app_ctx)
-            else:
-                # sys context old style (until cx_Oracle Version 5 using clientinfo):
-                self.conn = cx_Oracle.connect(user=user, password=password, dsn=dsn, clientinfo=app_name)
-            # self.conn.outputtypehandler = output_type_handler       # see also comment in OraDb.__init__()
-            self.console_app.dpo(f"OraDb.connect(): connected"
-                                 f" via client version {cx_Oracle.clientversion()}/{cx_Oracle.apilevel}"
-                                 f" with n-/encoding {self.conn.nencoding}/{self.conn.encoding} for {self}")
-        except Exception as ex:
+            self.conn = oracledb.connect(dsn=dsn, user=user, password=password, appcontext=app_ctx)
+
+            # clientversion() is only available in thick mode; thin mode has no Oracle Client
+            client_ver = oracledb.clientversion() if not oracledb.is_thin_mode() else "thin-mode"
+            self.console_app.dpo(f"{self}.connect(): connected client version {client_ver}/{oracledb.apilevel}")
+        except Exception as ex:     # pylint: disable=broad-exception-caught
             self.last_err_msg = f"OraDb-connect() error '{ex}' for {self}"
         else:
             self.create_cursor()
@@ -169,11 +150,11 @@ class OraDb(DbBase):
 
         """
         if isinstance(value, datetime.datetime):    # also True if value is datetime.date because inherits from datetime
-            ora_type = cx_Oracle.DATETIME
-        elif isinstance(value, int) or isinstance(value, float):
-            ora_type = cx_Oracle.NUMBER
+            ora_type = oracledb.DB_TYPE_TIMESTAMP
+        elif isinstance(value, (int, float)):
+            ora_type = oracledb.DB_TYPE_NUMBER
         else:
-            ora_type = cx_Oracle.STRING
+            ora_type = oracledb.DB_TYPE_VARCHAR
             value = str(value)
         ref_var = self.curs.var(ora_type)
         if value is not None:

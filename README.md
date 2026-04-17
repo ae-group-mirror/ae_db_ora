@@ -1,12 +1,12 @@
-<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae V0.3.90 -->
-<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.tpl_namespace_root V0.3.12 -->
-# db_ora 0.3.7
+<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae v0.3.103 -->
+<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.namespace_root_tpls v0.3.22 -->
+# db_ora 0.3.8
 
 [![GitLab develop](https://img.shields.io/gitlab/pipeline/ae-group/ae_db_ora/develop?logo=python)](
     https://gitlab.com/ae-group/ae_db_ora)
 [![LatestPyPIrelease](
-    https://img.shields.io/gitlab/pipeline/ae-group/ae_db_ora/release0.3.6?logo=python)](
-    https://gitlab.com/ae-group/ae_db_ora/-/tree/release0.3.6)
+    https://img.shields.io/gitlab/pipeline/ae-group/ae_db_ora/release0.3.8?logo=python)](
+    https://gitlab.com/ae-group/ae_db_ora/-/tree/release0.3.8)
 [![PyPIVersions](https://img.shields.io/pypi/v/ae_db_ora)](
     https://pypi.org/project/ae-db-ora/#history)
 
@@ -54,7 +54,7 @@ following command in the root folder of this repository
 (ae_db_ora):
 
 ```shell script
-pip install -e .[dev]
+pip install --editable .[dev]
 ```
 
 the last command will install this module portion, along with the tools you need
