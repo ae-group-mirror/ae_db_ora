@@ -71,7 +71,7 @@ import oracledb
 from ae.db_core import DbBase, SystemBase           # type: ignore  # SystemBase is an indirect import from ae.sys_core
 
 
-__version__ = '0.3.8'
+__version__ = '0.3.9'
 
 
 class OraDb(DbBase):
