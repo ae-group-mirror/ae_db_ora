@@ -76,7 +76,7 @@ setup_kwargs = {
     },
     'python_requires': '>=3.12',
     'url': 'https://gitlab.com/ae-group/ae_db_ora',
-    'version': '0.3.8',
+    'version': '0.3.9',
     'zip_safe': True,
 }
 
