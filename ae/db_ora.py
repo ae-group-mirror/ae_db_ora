@@ -64,14 +64,14 @@ finally after all database actions are done you can close the connection to the 
 
 """
 import datetime
-from typing import Any, Union
+from typing import Any
 
 import oracledb
 
 from ae.db_core import DbBase, SystemBase           # type: ignore  # SystemBase is an indirect import from ae.sys_core
 
 
-__version__ = '0.3.9'
+__version__ = '0.3.10'
 
 
 class OraDb(DbBase):
@@ -79,7 +79,7 @@ class OraDb(DbBase):
     def __init__(self, system: SystemBase):
         """ create instance of oracle database object.
 
-        :param system:      instance of a :class:`~ae.sys_core.SystemBase` class.
+        :param system:          instance of a :class:`~ae.sys_core.SystemBase` class.
 
         :class:`~ae.sys_core.SystemBase` (defined in the module :mod:`ae.sys_core`) is providing
         the credentials and features, which get retrieved from :ref:`config-files`, then converted
@@ -133,11 +133,11 @@ class OraDb(DbBase):
 
         return self.last_err_msg
 
-    def prepare_ref_param(self, value: Union[datetime.datetime, int, float, str]) -> Any:
+    def prepare_ref_param(self, value: datetime.datetime | int | float | str) -> Any:
         """ prepare special Oracle reference parameter.
 
-        :param value:   the input value passed into the reference parameter of the called stored procedure.
-        :return:        a handle to the reference variable.
+        :param value:           the input value passed into the reference parameter of the called stored procedure.
+        :return:                a handle to the reference variable.
 
         the following code snippet shows how to use this method together with :meth:`~.get_value` to retrieve the
         returned value of a reference parameter::
@@ -165,13 +165,13 @@ class OraDb(DbBase):
     def get_value(var) -> Any:
         """ get output value from a reference variable passed into a stored procedure.
 
-        :param var:     handle to a reference variable.
-        :return:        output value of the reference variable.
+        :param var:             handle to a reference variable.
+        :return:                output value of the reference variable.
         """
         return var.getvalue()
 
     @staticmethod
-    def set_value(var: Any, value: Union[datetime.datetime, int, float, str]):
+    def set_value(var: Any, value: datetime.datetime | int | float | str):
         """ set the input value of a reference variable to pass into a stored procedure.
 
         :param var:     handle to the reference variable to set.

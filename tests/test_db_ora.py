@@ -1,13 +1,15 @@
 """
-The unit tests here are patching and mocking parts of the oracledb package,
+the unit tests here are patching and mocking parts of the oracledb package,
 because gitlab CI does not provide an Oracle database server service.
 """
 import datetime
-from unittest.mock import patch, MagicMock, call
+from unittest.mock import MagicMock, patch
 
 from ae.console import ConsoleApp
 from ae.sys_core import SystemBase
 from ae.db_core import CHK_BIND_VAR_PREFIX
+
+
 from ae.db_ora import OraDb
 
 
@@ -71,7 +73,7 @@ class TestOraDbDsn:
     @patch('oracledb.is_thin_mode', return_value=True)
     @patch('oracledb.apilevel', create=True, new='api_level')
     @patch('oracledb.connect', return_value=_make_conn_mock())
-    def test_prepare_connect_dsn(self, ora_connect, mock_thin):
+    def test_prepare_connect_dsn(self, ora_connect, _thin):
         assert not dsn_db.connect()
         assert not dsn_db.last_err_msg
         assert ora_connect.called
@@ -91,9 +93,7 @@ class TestOraDbDsn:
         assert not dsn_db.last_err_msg
 
     def test_insert(self):
-        assert not dsn_db.insert(test_table,
-                                 dict(col_int=1, col_vc='test string', col_dt=TEST_DATE),
-                                 commit=True)
+        assert not dsn_db.insert(test_table, dict(col_int=1, col_vc='test string', col_dt=TEST_DATE), commit=True)
 
     def test_update(self):
         assert not dsn_db.update(test_table, dict(col_vc=UPDATED_TEST_STRING), dict(col_int=1), commit=True)
@@ -103,8 +103,10 @@ class TestOraDbDsn:
                                  locked_cols=['col_vc'])
 
     def test_select(self):
-        assert not dsn_db.select(test_table, cols=['col_int', 'col_vc', 'col_dt'],
-                                 where_group_order="col_int >= :" + CHK_BIND_VAR_PREFIX + "xy", bind_vars=dict(xy=0))
+        assert not dsn_db.select(test_table,
+                                 cols=['col_int', 'col_vc', 'col_dt'],
+                                 where_group_order="col_int >= :" + CHK_BIND_VAR_PREFIX + "xy",
+                                 bind_vars=dict(xy=0))
         rows = dsn_db.fetch_all()
         assert rows
 
@@ -113,7 +115,8 @@ class TestOraDbDsn:
         assert rows
 
     def test_in_clause(self):
-        assert not dsn_db.select(test_table, cols=['col_int', 'col_vc', 'col_dt'],
+        assert not dsn_db.select(test_table,
+                                 cols=['col_int', 'col_vc', 'col_dt'],
                                  where_group_order="col_int IN (:" + CHK_BIND_VAR_PREFIX + "yz)",
                                  bind_vars=dict(yz=[0, 1, 2, 3, 4]))
         rows = dsn_db.fetch_all()
@@ -131,7 +134,7 @@ class TestOraDbHost:
     @patch('oracledb.apilevel', create=True, new='api_level')
     @patch('oracledb.ConnectParams')
     @patch('oracledb.connect', return_value=_make_conn_mock())
-    def test_prepare_connect_dsn(self, ora_connect, mock_params_cls, mock_thin):
+    def test_prepare_connect_dsn(self, ora_connect, mock_params_cls, _thin):
         host_dsn = '(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=db_host)(PORT=db_port))(CONNECT_DATA=))'
         mock_params_cls.return_value = _make_params_mock(host_dsn)
 
@@ -156,7 +159,7 @@ class TestOraDbSID:
     @patch('oracledb.apilevel', create=True, new='api_level')
     @patch('oracledb.ConnectParams')
     @patch('oracledb.connect', return_value=_make_conn_mock())
-    def test_prepare_connect_dsn(self, ora_connect, mock_params_cls, mock_thin):
+    def test_prepare_connect_dsn(self, ora_connect, mock_params_cls, _thin):
         sid_dsn = '(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=db_host)(PORT=db_port))(CONNECT_DATA=(SID=SID)))'
         mock_params_cls.return_value = _make_params_mock(sid_dsn)
 
@@ -180,15 +183,15 @@ class TestOraDbServiceName:
     @patch('oracledb.apilevel', create=True, new='api_level')
     @patch('oracledb.ConnectParams')
     @patch('oracledb.connect', return_value=_make_conn_mock())
-    def test_prepare_connect_dsn(self, ora_connect, mock_params_cls, mock_thin):
-        svc_dsn = '(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=db_host)(PORT=db_port))(CONNECT_DATA=(SERVICE_NAME=Service)))'
-        mock_params_cls.return_value = _make_params_mock(svc_dsn)
+    def test_prepare_connect_dsn(self, ora_connect, mock_params_cls, _thin):
+        dsn = '(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=db_host)(PORT=db_port))(CONNECT_DATA=(SERVICE_NAME=Service)))'
+        mock_params_cls.return_value = _make_params_mock(dsn)
 
         assert not service_db.connect()
         assert not service_db.last_err_msg
         assert ora_connect.called
         mock_params_cls.assert_called_once_with(host='db_host', port='db_port', service_name='Service')
-        assert ora_connect.call_args[1] == dict(user=USER, password=PASSWORD, dsn=svc_dsn, appcontext=APP_CONTEXT)
+        assert ora_connect.call_args[1] == dict(user=USER, password=PASSWORD, dsn=dsn, appcontext=APP_CONTEXT)
         assert service_db.conn
         assert service_db.curs
 
