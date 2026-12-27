@@ -1,16 +1,16 @@
-<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae v0.3.104 -->
-<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.namespace_root_tpls v0.3.31 -->
-# db_ora 0.3.10
+<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae v0.3.110 -->
+<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.namespace_root_tpls v0.3.33 -->
+# db_ora 0.4.10
 
 [![GitLab develop](https://img.shields.io/gitlab/pipeline/ae-group/ae_db_ora/develop?logo=python)](
     https://gitlab.com/ae-group/ae_db_ora)
 [![LatestPyPIrelease](
-    https://img.shields.io/gitlab/pipeline/ae-group/ae_db_ora/release0.3.10?logo=python)](
-    https://gitlab.com/ae-group/ae_db_ora/-/tree/release0.3.10)
+    https://img.shields.io/gitlab/pipeline/ae-group/ae_db_ora/release0.4.10?logo=python)](
+    https://gitlab.com/ae-group/ae_db_ora/-/tree/release0.4.10)
 [![PyPIVersions](https://img.shields.io/pypi/v/ae_db_ora)](
     https://pypi.org/project/ae-db-ora/#history)
 
->ae namespace module portion db_ora: database system core layer to access Oracle databases.
+>ae namespace module portion db_ora: Oracle database access API.
 
 [![Coverage](https://ae-group.gitlab.io/ae_db_ora/coverage.svg)](
     https://ae-group.gitlab.io/ae_db_ora/coverage/index.html)
